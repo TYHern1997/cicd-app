@@ -1,46 +1,46 @@
-name: Continuous Intergration
+name: Continuous Integration
 
 on:
-pull_request:
-branched: [master]
+  pull_request:
+    branches: [main]
 
 jobs:
-build-and-test:
-runs-on: ubuntu_latest
+  build-and-test:
+    runs-on: ubuntu-latest
 
-steps:
-- uses: actions/checkout@v3
--name: Set up Node.jobs
-uses: action/setup-node@v3
-with:
-node-version: "22"
+    steps:
+      - uses: actions/checkout@v3
 
--name : Install dependencies
-run: npm Install
+      - name: Set up Node.js
+        uses: actions/setup-node@v3
+        with:
+          node-version: "22"
 
--name: Build
-run: npm run build
+      - name: Install dependencies
+        run: npm install
 
--name: Run tests
-run: npm test
+      - name: Build
+        run: npm run build
 
--name: Send email notification if build fail
-if: failure()
-usess: dawidd/action-send-mail@v3
-with:
-server_address: smtp.gmail.com
-server_port: 587
-username: ${{secrets.EMAIL_USERNAME}}
-password: ${{secrets.EMAIL_PASSWORD}}
-subject: Github Actions - Build failure
-body:
-The recent build has failed.
+      - name: Run tests
+        run: npm test
 
--Repository: ${{github.repository}}
--Workflow: ${github.worlflow}
--PR Link: ${{github.event.pull_request.html_url}}
+      - name: Send email notification if build fail
+        if: failure()
+        uses: dawidd6/action-send-mail@v3
+        with:
+          server_address: smtp.gmail.com
+          server_port: 587
+          username: ${{ secrets.EMAIL_USERNAME }}
+          password: ${{ secrets.EMAIL_PASSWORD }}
+          subject: Github Actions - Build failure
+          body: |
+            The recent build has failed.
 
-Please check the deatils in the Github Actions logs.
-to : tyhern1997@gmail.com
-from: CI Bot <ci-bot@example.com>
+            - Repository: ${{ github.repository }}
+            - Workflow: ${{ github.workflow }}
+            - PR Link: ${{ github.event.pull_request.html_url }}
 
+            Please check the details in the GitHub Actions logs.
+          to: tyhern1997@gmail.com
+          from: CI BOT <ci-bot@example.com>
