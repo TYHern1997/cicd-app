@@ -1,0 +1,46 @@
+name: Continuous Intergration
+
+on:
+pull_request:
+branched: [master]
+
+jobs:
+build-and-test:
+runs-on: ubuntu_latest
+
+steps:
+- uses: actions/checkout@v3
+-name: Set up Node.jobs
+uses: action/setup-node@v3
+with:
+node-version: "22"
+
+-name : Install dependencies
+run: npm Install
+
+-name: Build
+run: npm run build
+
+-name: Run tests
+run: npm test
+
+-name: Send email notification if build fail
+if: failure()
+usess: dawidd/action-send-mail@v3
+with:
+server_address: smtp.gmail.com
+server_port: 587
+username: ${{secrets.EMAIL_USERNAME}}
+password: ${{secrets.EMAIL_PASSWORD}}
+subject: Github Actions - Build failure
+body:
+The recent build has failed.
+
+-Repository: ${{github.repository}}
+-Workflow: ${github.worlflow}
+-PR Link: ${{github.event.pull_request.html_url}}
+
+Please check the deatils in the Github Actions logs.
+to : tyhern1997@gmail.com
+from: CI Bot <ci-bot@example.com>
+
